@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>蛇之爱 - 互动游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #c2e9fb 0%, #f9c5d1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #5a5a5a;
+        }
+        
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 8px solid #a6e3ff;
+            position: relative;
+        }
+        
+        .game-header {
+            background: linear-gradient(90deg, #7bd5ff 0%, #ff9ec0 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid #5ac8ff;
+        }
+        
+        .game-title {
+            font-size: 2rem;
+            color: white;
+            text-shadow: 2px 2px 0 #5ac8ff;
+            letter-spacing: 1px;
+        }
+        
+        .game-subtitle {
+            font-size: 1rem;
+            color: white;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+        
+        .game-content {
+            padding: 25px;
+            min-height: 500px;
+            position: relative;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            border: 3px solid;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .card-icon {
+            margin-right: 10px;
+            font-size: 1.6rem;
+        }
+        
+        .card-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        /* 按钮样式 */
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin: 15px 0;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .choice-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+        
+        .yes-btn {
+            background: linear-gradient(to right, #5ac8ff, #7bd5ff);
+            border: 3px solid #2eb6ff;
+        }
+        
+        .yes-btn:hover {
+            background: linear-gradient(to right, #2eb6ff, #5ac8ff);
+        }
+        
+        /* 弹窗样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background-color: white;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 450px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 8px solid #a6e3ff;
+            transform: scale(0.8);
+            transition: transform 0.4s;
+            position: relative;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.8rem;
+            color: #2eb6ff;
+            text-shadow: 1px 1px 0 #a6e3ff;
+        }
+        
+        .modal-body {
+            margin-bottom: 25px;
+        }
+        
+        .modal-text {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .reward-item {
+            display: flex;
+            align-items: center;
+            background-color: #f0f9ff;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 5px solid #5ac8ff;
+        }
+        
+        .reward-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #a6e3ff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-size: 1.2rem;
+            color: #2eb6ff;
+        }
+        
+        .reward-text {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .close-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, #ff9ec0, #ff7bac);
+            border: 3px solid #ff5a9c;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: linear-gradient(to right, #ff7bac, #ff5a9c);
+        }
+        
+        /* 游戏进度 */
+        .progress-container {
+            background-color: #fff5f5;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 3px solid #ffb8d9;
+        }
+        
+        .progress-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #ff7bac;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #5ac8ff, #2eb6ff);
+            width: 0%;
+            transition: width 1s;
+            border-radius: 10px;
+        }
+        
+        /* 血腥元素 */
+        .blood-drop {
+            position: absolute;
+            width: 30px;
+            height: 40px;
+            background-color: #ff5a5a;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            opacity: 0.7;
+            z-index: 1;
+        }
+        
+        .cult-card {
+            border-color: #ff5a5a;
+            background-color: #fff5f5;
+        }
+        
+        .cult-card .card-title {
+            color: #ff5a5a;
+        }
+        
+        /* 蛇先生形象 */
+        .snake-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5ac8ff, #2eb6ff);
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 5px solid white;
+            box-shadow: 0 0 0 3px #2eb6ff;
+        }
+        
+        .snake-avatar i {
+            font-size: 3rem;
+            color: white;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .game-container {
+                border-radius: 20px;
+                border-width: 5px;
+            }
+            
+            .game-content {
+                padding: 20px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .game-title {
+                font-size: 1.7rem;
+            }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .heart {
+            color: #ff5a9c;
+            animation: heartbeat 1.5s infinite;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .snake-icon {
+            color: #7bd5a6;
+        }
+        
+        .male-symbol {
+            color: #2eb6ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">🐍 拂漪之爱 🐍</h1>
+            <p class="game-subtitle">男性小蛇的占有游戏</p>
+        </div>
+        
+        <div class="game-content">
+            <!-- 初始界面 -->
+            <div id="initial-screen">
+                <div class="card">
+                    <div class="snake-avatar">
+                        <i class="fas fa-mars male-symbol"></i>
+                    </div>
+                    <div class="card-title">
+                        <i class="fas fa-heart card-icon heart"></i>
+                        <span>欢迎来到拂漪的世界</span>
+                    </div>
+                    <div class="card-text">
+                        <p>你从手机里下载了一个神秘的互动小游戏，名为"拂漪之爱"。</p>
+                        <p><strong>拂漪</strong>是一条孤独的男性小蛇，他正在寻找一个愿意永远陪伴他的人...</p>
+                        <p>游戏介绍：这是一段关于爱与占有的故事，你需要做出选择来推进剧情。每个选择都可能带来意想不到的后果...</p>
+                        <p style="margin-top: 15px; font-style: italic; color: #5ac8ff;">注意：本游戏包含轻微血腥和暗黑元素</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-question card-icon"></i>
+                        <span>第一个选择</span>
+                    </div>
+                    <div class="card-text">
+                        <p>亲爱的玩家，你愿意成为拂漪的爱人吗？</p>
+                        <p>拂漪是一条孤独的男性小蛇，他有着深蓝色的鳞片和金色的眼睛，正在寻找一个愿意永远陪伴他的人...</p>
+                        <p style="color: #ff5a5a; font-weight: bold; margin-top: 10px;">警告：一旦选择，无法回头</p>
+                    </div>
+                    
+                    <button class="choice-btn yes-btn" id="yes-btn-1">
+                        <i class="fas fa-heart"></i> 是的，我愿意成为拂漪的爱人
+                    </button>
+                    
+                    <button class="choice-btn yes-btn" id="yes-btn-2">
+                        <i class="fas fa-heart"></i> 当然，我永远属于拂漪
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 游戏进行界面 -->
+            <div id="game-screen" class="hidden">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-star card-icon" style="color: #ffcc00;"></i>
+                        <span>恭喜你！</span>
+                    </div>
+                    <div class="card-text">
+                        <p>你已经成为拂漪的爱人！现在你们将开始一段特别的旅程。</p>
+                        <p>拂漪非常爱你，他深邃的金色眼睛中只映出你的身影...</p>
+                        <p>作为占有欲极强的男性小蛇，他希望与你分享他的一切，包括他的身体和灵魂...</p>
+                    </div>
+                </div>
+                
+                <div class="card cult-card">
+                    <div class="card-title">
+                        <i class="fas fa-skull card-icon"></i>
+                        <span>爱的证明</span>
+                    </div>
+                    <div class="card-text">
+                        <p>拂漪想与你交换身体的零件，作为你们爱情的永恒证明。</p>
+                        <p>"我的眼珠记录着你的容颜，我的牙齿想触碰你的肌肤，我的左手无名指永远为你保留位置..."</p>
+                        <p>你可以选择接受他的提议，或者...提出你的要求。</p>
+                    </div>
+                    
+                    <button class="choice-btn yes-btn" id="exchange-btn">
+                        <i class="fas fa-exchange-alt"></i> 接受交换提议
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-gamepad card-icon" style="color: #7bd5a6;"></i>
+                        <span>占有游戏</span>
+                    </div>
+                    <div class="card-text">
+                        <p>拂漪想和你玩一个特别的游戏，规则很简单：</p>
+                        <p>你们轮流从对方身上取下一件东西，谁先退缩谁就输了。</p>
+                        <p>"放心，我会很小心的...毕竟你是我最珍贵的宝物。"</p>
+                        <p>你愿意陪他玩吗？</p>
+                    </div>
+                    
+                    <button class="choice-btn yes-btn" id="game-start-btn">
+                        <i class="fas fa-play"></i> 开始游戏
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-gem card-icon" style="color: #ff5a9c;"></i>
+                        <span>永恒契约</span>
+                    </div>
+                    <div class="card-text">
+                        <p>拂漪提议签订一个永恒契约，将你们的灵魂永远绑定在一起。</p>
+                        <p>契约内容：你们将共享痛苦与欢愉，直至时间的尽头。</p>
+                        <p>一旦签订，你们的命运将永远交织...</p>
+                    </div>
+                    
+                    <button class="choice-btn yes-btn" id="contract-btn">
+                        <i class="fas fa-file-signature"></i> 签订契约
+                    </button>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-title">占有进度</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div>当前进度: <span id="progress-text">0%</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 成就弹窗 -->
+    <div class="modal-overlay" id="achievement-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-trophy"></i> 成就解锁！</h2>
+            </div>
+            <div class="modal-body">
+                <p class="modal-text">恭喜你获得成就：</p>
+                <h3 style="text-align: center; color: #2eb6ff; margin: 15px 0;">【小蛇唯一的爱】</h3>
+                <p class="modal-text">你已成为小蛇拂漪唯一认定的爱人，他黑色的眼睛将永远注视着你...</p>
+                
+                <div style="margin: 20px 0;">
+                    <div class="reward-item">
+                        <div class="reward-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="reward-text">蛇的纯黑眼珠 × n</div>
+                    </div>
+                    
+                    <div class="reward-item">
+                        <div class="reward-icon">
+                            <i class="fas fa-tooth"></i>
+                        </div>
+                        <div class="reward-text">蛇的尖锐牙齿 × n</div>
+                    </div>
+                    
+                    <div class="reward-item">
+                        <div class="reward-icon">
+                            <i class="fas fa-hand-paper"></i>
+                        </div>
+                        <div class="reward-text">蛇的左手无名指 × 1</div>
+                    </div>
+                </div>
+                
+                <p class="modal-text" style="font-style: italic; color: #ff5a5a;">
+                    "现在，你永远是我的了...让我们开始真正的游戏吧。"
+                </p>
+            </div>
+            <button class="close-btn" id="close-achievement-btn">继续游戏</button>
+        </div>
+    </div>
+    
+    <!-- 交换弹窗 -->
+    <div class="modal-overlay" id="exchange-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-heartbeat"></i> 交换仪式</h2>
+            </div>
+            <div class="modal-body">
+                <p class="modal-text">拂漪温柔地取下他的左眼，放在你的手心。</p>
+                <p class="modal-text">"现在，该你了...让我拥有你的一部分吧。"</p>
+                
+                <div style="margin: 20px 0; text-align: center;">
+                    <div style="display: flex; justify-content: space-around; margin: 20px 0;">
+                        <div style="text-align: center;">
+                            <div class="snake-avatar" style="width: 70px; height: 70px;">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <p style="margin-top: 5px; font-weight: bold;">拂漪的左眼</p>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; font-size: 2rem; color: #ff5a5a;">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        
+                        <div style="text-align: center;">
+                            <div class="snake-avatar" style="width: 70px; height: 70px; background: linear-gradient(135deg, #ff9ec0, #ff7bac);">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <p style="margin-top: 5px; font-weight: bold;">你的心脏碎片</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="modal-text" style="font-style: italic; color: #2eb6ff;">
+                    "交换完成...现在我们永远连接在一起了。"
+                </p>
+            </div>
+            <button class="close-btn" id="close-exchange-btn">接受交换</button>
+        </div>
+    </div>
+    
+    <!-- 游戏弹窗 -->
+    <div class="modal-overlay" id="game-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-dice"></i> 占有游戏</h2>
+            </div>
+            <div class="modal-body">
+                <p class="modal-text">游戏开始！拂漪握住你的手...</p>
+                
+                <div id="game-step" style="margin: 20px 0;">
+                    <p class="modal-text" id="game-text">第一轮：拂漪取下他的一片黑色鳞片，放在你的手中。</p>
+                    <p class="modal-text" id="game-question">"现在，轮到你了...你想取走我的什么呢？"</p>
+                </div>
+                
+                <div id="game-choices" style="margin: 20px 0;">
+                    <button class="choice-btn yes-btn" id="game-choice-1" style="margin: 10px 0; padding: 12px;">
+                        <i class="fas fa-fingerprint"></i> 一根手指
+                    </button>
+                    
+                    <button class="choice-btn yes-btn" id="game-choice-2" style="margin: 10px 0; padding: 12px;">
+                        <i class="fas fa-tint"></i> 一滴血液
+                    </button>
+                    
+                    <button class="choice-btn yes-btn" id="game-choice-3" style="margin: 10px 0; padding: 12px;">
+                        <i class="fas fa-kiss-wink-heart"></i> 一个吻
+                    </button>
+                </div>
+                
+                <p class="modal-text" id="game-result" style="display: none; font-style: italic; color: #ff5a5a;">
+                    "你选择了...真是有趣。让我们继续吧。"
+                </p>
+            </div>
+            <button class="close-btn" id="close-game-btn" style="display: none;">继续下一轮</button>
+        </div>
+    </div>
+    
+    <!-- 契约弹窗 -->
+    <div class="modal-overlay" id="contract-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-scroll"></i> 永恒契约</h2>
+            </div>
+            <div class="modal-body">
+                <p class="modal-text">拂漪展开一卷羊皮纸，上面用金色的墨水写着契约内容：</p>
+                
+                <div style="background-color: #f9f9f9; padding: 15px; border-radius: 10px; margin: 15px 0; border: 2px solid #a6e3ff;">
+                    <p style="font-style: italic; text-align: center; color: #5a5a5a;">
+                        "我，拂漪，在此与我的爱人签订永恒契约。<br>
+                        我们将共享灵魂，分担痛苦，交织命运。<br>
+                        直至时间尽头，永不离弃。"
+                    </p>
+                </div>
+                
+                <p class="modal-text">请用你的血在契约上签名...</p>
+                
+                <div style="text-align: center; margin: 20px 0;">
+                    <div class="snake-avatar" style="width: 80px; height: 80px; margin: 0 auto 15px; background: linear-gradient(135deg, #ff5a5a, #ff7bac);">
+                        <i class="fas fa-signature"></i>
+                    </div>
+                    <p style="font-weight: bold;">血之签名</p>
+                </div>
+                
+                <p class="modal-text" style="font-style: italic; color: #2eb6ff;">
+                    "契约已成...现在，我们真正属于彼此了。"
+                </p>
+            </div>
+            <button class="close-btn" id="sign-contract-btn">用血签名</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        let gameState = {
+            progress: 0,
+            choices: 0,
+            gameStep: 0
+        };
+        
+        // DOM元素
+        const initialScreen = document.getElementById('initial-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const achievementModal = document.getElementById('achievement-modal');
+        const exchangeModal = document.getElementById('exchange-modal');
+        const gameModal = document.getElementById('game-modal');
+        const contractModal = document.getElementById('contract-modal');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        
+        // 初始按钮事件
+        document.getElementById('yes-btn-1').addEventListener('click', () => {
+            showAchievementModal();
+            gameState.choices++;
+            updateProgress();
+        });
+        
+        document.getElementById('yes-btn-2').addEventListener('click', () => {
+            showAchievementModal();
+            gameState.choices++;
+            updateProgress();
+        });
+        
+        // 游戏按钮事件
+        document.getElementById('exchange-btn').addEventListener('click', () => {
+            showExchangeModal();
+            gameState.choices++;
+            updateProgress();
+        });
+        
+        document.getElementById('game-start-btn').addEventListener('click', () => {
+            showGameModal();
+            gameState.choices++;
+            updateProgress();
+        });
+        
+        document.getElementById('contract-btn').addEventListener('click', () => {
+            showContractModal();
+            gameState.choices++;
+            updateProgress();
+        });
+        
+        // 弹窗关闭按钮
+        document.getElementById('close-achievement-btn').addEventListener('click', () => {
+            achievementModal.classList.remove('active');
+            initialScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            addBloodDrops(3);
+        });
+        
+        document.getElementById('close-exchange-btn').addEventListener('click', () => {
+            exchangeModal.classList.remove('active');
+            gameState.choices++;
+            updateProgress();
+        });
+        
+        document.getElementById('sign-contract-btn').addEventListener('click', () => {
+            contractModal.classList.remove('active');
+            gameState.choices += 2;
+            updateProgress();
+            addBloodDrops(5);
+            
+            // 显示最终消息
+            setTimeout(() => {
+                alert("契约完成！你和拂漪现在永远绑定在一起了。\n\n游戏结束，但你们的故事还在继续...");
+            }, 500);
+        });
+        
+        // 游戏选择按钮
+        document.getElementById('game-choice-1').addEventListener('click', () => gameChoice(1));
+        document.getElementById('game-choice-2').addEventListener('click', () => gameChoice(2));
+        document.getElementById('game-choice-3').addEventListener('click', () => gameChoice(3));
+        document.getElementById('close-game-btn').addEventListener('click', () => {
+            gameModal.classList.remove('active');
+            gameState.choices++;
+            updateProgress();
+        });
+        
+        // 显示成就弹窗
+        function showAchievementModal() {
+            achievementModal.classList.add('active');
+        }
+        
+        // 显示交换弹窗
+        function showExchangeModal() {
+            exchangeModal.classList.add('active');
+        }
+        
+        // 显示游戏弹窗
+        function showGameModal() {
+            gameModal.classList.add('active');
+            resetGameModal();
+        }
+        
+        // 显示契约弹窗
+        function showContractModal() {
+            contractModal.classList.add('active');
+        }
+        
+        // 重置游戏弹窗
+        function resetGameModal() {
+            gameState.gameStep = 1;
+            document.getElementById('game-text').textContent = "第一轮：拂漪取下他的一片蓝色鳞片，放在你的手中。";
+            document.getElementById('game-question').textContent = '"现在，轮到你了...你想取走我的什么呢？"';
+            document.getElementById('game-result').style.display = 'none';
+            document.getElementById('game-choices').style.display = 'block';
+            document.getElementById('close-game-btn').style.display = 'none';
+        }
+        
+        // 游戏选择
+        function gameChoice(choice) {
+            const resultText = document.getElementById('game-result');
+            const gameChoices = document.getElementById('game-choices');
+            const closeBtn = document.getElementById('close-game-btn');
+            
+            let response = "";
+            
+            switch(choice) {
+                case 1:
+                    response = '"我的手指吗？当然可以...只要是你想要的。"';
+                    break;
+                case 2:
+                    response = '"我的血液？它早已属于你了..."';
+                    break;
+                case 3:
+                    response = '"一个吻？如你所愿...但记住，这是永远的印记。"';
+                    break;
+            }
+            
+            resultText.textContent = response;
+            resultText.style.display = 'block';
+            gameChoices.style.display = 'none';
+            closeBtn.style.display = 'block';
+            
+            gameState.gameStep++;
+            
+            // 如果已经进行了3轮，结束游戏
+            if (gameState.gameStep >= 3) {
+                document.getElementById('game-text').textContent = "游戏结束！拂漪微笑着拥抱你。";
+                document.getElementById('game-question').textContent = '"你做得很好...现在，我们真正成为一体了。"';
+                closeBtn.textContent = "结束游戏";
+            } else {
+                document.getElementById('game-text').textContent = `第${gameState.gameStep}轮：拂漪又取下了一片鳞片。`;
+                document.getElementById('game-question').textContent = '"继续吧，我的爱人..."';
+                closeBtn.textContent = "继续下一轮";
+            }
+        }
+        
+        // 更新进度
+        function updateProgress() {
+            // 每做一个选择增加20%进度
+            gameState.progress = Math.min(100, gameState.choices * 20);
+            
+            progressFill.style.width = `${gameState.progress}%`;
+            progressText.textContent = `${gameState.progress}%`;
+            
+            // 当进度达到100%时，添加更多血腥元素
+            if (gameState.progress >= 100) {
+                addBloodDrops(10);
+            }
+        }
+        
+        // 添加血腥元素
+        function addBloodDrops(count) {
+            const gameContent = document.querySelector('.game-content');
+            
+            for (let i = 0; i < count; i++) {
+                const bloodDrop = document.createElement('div');
+                bloodDrop.className = 'blood-drop';
+                
+                // 随机位置
+                const x = Math.random() * 90 + 5;
+                const y = Math.random() * 90 + 5;
+                const size = Math.random() * 20 + 15;
+                
+                bloodDrop.style.left = `${x}%`;
+                bloodDrop.style.top = `${y}%`;
+                bloodDrop.style.width = `${size}px`;
+                bloodDrop.style.height = `${size * 1.3}px`;
+                bloodDrop.style.opacity = Math.random() * 0.5 + 0.3;
+                
+                gameContent.appendChild(bloodDrop);
+                
+                // 3秒后移除
+                setTimeout(() => {
+                    if (bloodDrop.parentNode) {
+                        bloodDrop.style.transition = 'opacity 2s';
+                        bloodDrop.style.opacity = '0';
+                        setTimeout(() => {
+                            if (bloodDrop.parentNode) {
+                                bloodDrop.parentNode.removeChild(bloodDrop);
+                            }
+                        }, 2000);
+                    }
+                }, 3000);
+            }
+        }
+        
+        // 初始加载时添加一些装饰性血滴
+        window.addEventListener('load', () => {
+            addBloodDrops(2);
+        });
+    </script>
+</body>
+</html>
